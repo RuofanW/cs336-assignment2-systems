@@ -40,6 +40,7 @@ def benchmark_model(
     mixed_precision: str = "fp32",
     profile_memory: bool = False,
     memory_snapshot_path: str = "memory_snapshot.pickle",
+    torch_compile: bool = False,
 ):
     model = BasicsTransformerLM(
         vocab_size=10000,
@@ -54,6 +55,13 @@ def benchmark_model(
 
     x, y = random_generate_data(batch_size=4, context_length=context_length, vocab_size=10000, device=device)
     model.to(device)
+    if torch_compile:
+        model = torch.compile(model)
+
+    if torch_compile and warmup_steps < 10:
+        warmup_steps = 10
+
+    print(f"torch_compile={torch_compile} warmup_steps={warmup_steps}")
 
     for _ in range(warmup_steps):
         optimizer.zero_grad()
@@ -129,6 +137,11 @@ def parse_args():
         default="memory_snapshot.pickle",
         help="Output path for the CUDA memory snapshot.",
     )
+    parser.add_argument(
+        "--torch-compile",
+        action="store_true",
+        help="Use torch.compile on the full Transformer model.",
+    )
     return parser.parse_args()
 
 
@@ -145,4 +158,5 @@ if __name__ == "__main__":
         mixed_precision=args.mixed_precision,
         profile_memory=args.profile_memory,
         memory_snapshot_path=args.memory_snapshot_path,
+        torch_compile=args.torch_compile,
     )

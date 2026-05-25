@@ -46,6 +46,7 @@ def _benchmark_cmd(
     benchmark_steps: int,
     mixed_precision: str,
     profile_memory: bool,
+    torch_compile: bool = False,
 ) -> list[str]:
     cmd = [
         python,
@@ -71,6 +72,8 @@ def _benchmark_cmd(
     ]
     if profile_memory:
         cmd.append("--profile-memory")
+    if torch_compile:
+        cmd.append("--torch-compile")
     return cmd
 
 
@@ -101,6 +104,7 @@ def _run_nsys(
     warmup_steps: int,
     benchmark_steps: int,
     mixed_precision: str,
+    torch_compile: bool = False,
 ) -> tuple[str, str]:
     cmd = [
         "nsys",
@@ -122,6 +126,7 @@ def _run_nsys(
             benchmark_steps,
             mixed_precision,
             profile_memory=False,
+            torch_compile=torch_compile,
         ),
     ]
     result = subprocess.run(cmd, cwd=REPO, capture_output=True, text=True)
@@ -139,6 +144,7 @@ def run_benchmark(
     benchmark_steps: int = 10,
     mixed_precision: str = "fp32",
     profile_memory: bool = False,
+    torch_compile: bool = False,
     mode: str = "bench",
 ) -> dict[str, bytes]:
     """Modes: bench, nsys_nvtx, nsys_cuda, memory."""
@@ -159,6 +165,7 @@ def run_benchmark(
                 benchmark_steps,
                 mixed_precision,
                 profile_memory=profile_memory or mode == "memory",
+                torch_compile=torch_compile,
             ),
             cwd=REPO,
             capture_output=True,
@@ -186,6 +193,7 @@ def run_benchmark(
             warmup_steps,
             benchmark_steps,
             mixed_precision,
+            torch_compile=torch_compile,
         )
         print(stdout)
         print(stderr)
@@ -205,6 +213,7 @@ def run_benchmark(
             warmup_steps,
             benchmark_steps,
             mixed_precision,
+            torch_compile=torch_compile,
         )
         print(stdout)
         print(stderr)
@@ -229,6 +238,7 @@ def main(
     benchmark_steps: int = 2,
     mixed_precision: str = "fp32",
     profile_memory: bool = False,
+    torch_compile: bool = False,
     mode: str = "bench",
     output_dir: str = "profiles",
 ):
@@ -242,6 +252,7 @@ def main(
         benchmark_steps=benchmark_steps,
         mixed_precision=mixed_precision,
         profile_memory=profile_memory,
+        torch_compile=torch_compile,
         mode=mode,
     )
 

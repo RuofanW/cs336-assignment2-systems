@@ -14,7 +14,8 @@ def get_flashattention_autograd_function_pytorch() -> type:
         A class object (not an instance of the class)
     """
     # For example: return MyFlashAttnAutogradFunctionClass
-    raise NotImplementedError
+    from cs336_systems.flash_attn2_pytorch import FlashAttention2Pytorch
+    return FlashAttention2Pytorch
 
 
 def get_flashattention_autograd_function_triton() -> type:
@@ -30,7 +31,8 @@ def get_flashattention_autograd_function_triton() -> type:
         A class object (not an instance of the class)
     """
     # For example: return MyTritonFlashAttentionAutogradFunctionClass
-    raise NotImplementedError
+    from cs336_systems.flash_attn2_triton import FlashAttention2Triton
+    return FlashAttention2Triton
 
 
 def get_ddp(module: torch.nn.Module) -> torch.nn.Module:
